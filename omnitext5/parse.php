@@ -4584,7 +4584,7 @@ else{
 			 	$sess_userID=$_SESSION['userID'];
 				$sess_firstname=$_SESSION["firstname"];
 				$sess_isadmin=$_SESSION["isadmin"];
-				$lvl2persons=$_SESSION["persons"];
+				$lvl2persons=$_SESSION["persons"] ?? [];
 			 
 				// Unset all of the session variables.
 				$_SESSION = array();

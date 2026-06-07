@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
 //user=omnitext, password=admin, database=omnitext
-	//$dbhost = 'bulbish.dot5hostingmysql.com'; $dbuser = 'omni2314'; $dbpass = 'admin4132'; $dbname = 'omnitext';
-	$dbhost = 'db2731.perfora.net'; $dbuser = 'dbo352411330'; $dbpass = 'admin4132'; $dbname = 'db352411330';
+	$dbhost = 'mysql'; $dbuser = 'root'; $dbpass = 'secret'; $dbname = 'sakila';
 	$email_to="crazybike99@yahoo.com";
 	$email_from = "crazybike99@yahoo.com";
 	$target_path = "/home/p249gsv1/public_html/images/";

@@ -15,7 +15,7 @@ php -S localhost:8000
 # http://localhost:8000/banks5/             (Level 2)
 ```
 
-Database credentials and connection are configured in `omnitext5/config.php`. Update `$dbhost`, `$dbuser`, `$dbpass`, and `$dbname` to point to a local MySQL instance. The app uses the deprecated `mysql_*` extension — it requires PHP 5.x or a compatibility shim.
+Database credentials and connection are configured in `omnitext5/config.php`. Current credentials target a local Docker MySQL container (`host=mysql`, `dbname=sakila`, `user=root`, `password=secret`). The codebase has been migrated from the deprecated `mysql_*` extension to PDO (see `MIGRATION_SPEC.md`).
 
 Absolute file paths in several files (e.g., `bankletter.php`, `generate_report.php`) reference the production server path `/homepages/40/d309165711/htdocs/`. These need updating for local development.
 
@@ -33,6 +33,17 @@ Key request flow:
 3. `generate_report.php` assembles HTML from page partials in `report_pages/` and converts to PDF via DOMPDF (bundled at `omnitext5/dompdf/`)
 4. `print_letters.php` renders a table of parsed persons with PDF download links
 5. Alternate PDF generation via MPDF57 (bundled at `omnitext5/MPDF57/`)
+
+#### `parse.php` file upload inputs
+
+The form at the bottom of `parse.php` presents two upload fields processed on the same POST:
+
+| Input name | Expected file type | Purpose |
+|---|---|---|
+| `myFile` | **Plain text (`.txt`)** | Level 1 estate search report — unstructured text from a skip-trace / asset-search provider. Read with `file_get_contents()`, then parsed by a large set of `strpos()` / regex patterns that extract name, SSN, address, employment, vehicles, real property, bank accounts, etc. Line endings are normalised and non-ASCII characters stripped before parsing. |
+| `level2file` | **CSV (`.csv`)** | Level 2 persons list — one row per person, header row skipped. Parsed with `fgetcsv()` into `$_SESSION["persons"][$row][$colIndex]`. Key columns: `[2]` deceased name, `[3]` SSN, `[6]`+`[7]` contact name, `[8]`–`[11]` contact address. |
+
+> **Not interchangeable:** `myFile` must be raw text, not a PDF or CSV. `level2file` must be a comma-delimited CSV with the expected column layout.
 
 `config.php` is the central config: DB connection, email addresses, file paths, and the US states array used across pages.
 
@@ -61,7 +72,9 @@ The `$_SESSION["persons"][$row]` array uses numeric column indices from the CSV.
 
 ## Notes
 
-- The `mysql_*` extension is removed in PHP 7+. Any work on this codebase either targets PHP 5.x or requires migrating to `mysqli` or PDO.
+- **PDO migration done** — all `mysql_*` calls replaced with PDO prepared statements (June 2026). See `MIGRATION_SPEC.md` for full details and remaining flags.
+- **Database schema** — `create_tables.sql` at the repo root creates the four required tables (`users`, `institutions`, `grad_programs`, `institution_program`). Paste it into phpMyAdmin or run via CLI.
 - Session-based auth in `omnitext5` is partially disabled (login redirect is commented out in `header.php`).
 - `backups/` subdirectories contain older versions of files; they are not active code.
 - `issues_04292014/` contains archived debug artifacts from 2014 and is not active code.
+- Bundled PDF libraries (DOMPDF ~2012, TCPDF v5.8.032, FPDF v1.7, MPDF v5.7) are not Composer-managed. TODO comments mark each include site — replace with `composer require` before deploying on PHP 8.x.
